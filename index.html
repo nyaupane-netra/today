@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today</title>
+<meta name="claude:search" content="A personal daily planner that lives in the Mac menu bar. Type into one capture box to add tasks, a top three for the day, notes or habits; tick tasks off, mark habits on a seven-day row of dots, and see important unread Gmail. A sunrise-orange header shows the date and how much of the day has passed. Similar to a to-do list, daily planner or habit tracker.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["menu-bar", "shortcuts"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15110d);--ink:light-dark(#1a1209,#f6efe8);--mute:light-dark(#6f6459,#a99d91);
+--line:light-dark(#eee6de,#2b241d);--sun:#ff6a2b;--sunink:#1a1209;--blue:light-dark(#1438a6,#9db2ff);--soft:light-dark(#fff3ec,#241a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{background:var(--sun);color:var(--sunink);padding:20px max(20px,4vw) 18px}
+body.app header{padding-top:40px;app-region:drag}
+body.app header *{app-region:no-drag}
+.day{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(34px,7vw,48px);line-height:1.05;margin:0;font-weight:800}
+.date{font-size:17px;font-weight:600}
+.score{text-align:right;font-weight:600;font-size:15px}
+.score b{display:block;font-size:30px;line-height:1;font-weight:800}
+.track{height:8px;background:rgb(26 18 9/.18);border-radius:8px;margin-top:14px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--sunink);border-radius:8px}
+.trackl{display:flex;justify-content:space-between;font-size:13px;margin-top:4px;font-weight:600}
+form{display:flex;gap:8px;margin-top:16px}
+#cap{flex:1;height:48px;border:0;border-radius:12px;padding:0 14px;font-size:16px;background:#fff;color:#1a1209}
+#cap::placeholder{color:#8a7e72}
+form button{height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--sunink);color:#fff;font-weight:700}
+.hint{font-size:13px;margin:8px 0 0;font-weight:600;opacity:.8}
+main{padding:8px max(20px,4vw) 32px;max-width:760px}
+section{padding-top:18px}
+h2{font-size:15px;margin:0 0 6px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-weight:600;color:var(--mute);font-size:13px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--line)}
+.ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);background:none;padding:0;display:grid;place-items:center}
+.ck[aria-pressed=true]{background:var(--sun);border-color:var(--sun)}
+.ck[aria-pressed=true]::after{content:"";width:9px;height:5px;border:solid var(--sunink);border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+.top .ck{border-color:var(--sun);width:30px;height:30px}
+.tx{flex:1;padding:8px 0;outline:none;overflow-wrap:anywhere}
+.top .tx{font-size:18px;font-weight:600}
+.done .tx{text-decoration:line-through;color:var(--mute)}
+.ic{flex:none;width:36px;height:36px;border:0;background:none;border-radius:8px;color:var(--mute);font-size:18px;line-height:1;padding:0}
+.ic:hover{background:var(--soft);color:var(--ink)}
+.star[aria-pressed=true]{color:var(--sun)}
+.empty{color:var(--mute);font-size:15px;padding:10px 0;border-bottom:1px solid var(--line)}
+.slot{color:var(--mute)}
+.dots{display:flex;gap:5px;flex:none}
+.dot{width:22px;height:22px;border-radius:6px;border:0;padding:0;background:var(--line)}
+.dot.on{background:var(--blue)}
+.dot.today{outline:2px solid var(--blue);outline-offset:1px;width:28px;height:28px}
+.days{display:flex;gap:5px;justify-content:flex-end;font-size:12px;color:var(--mute);margin:0 46px 2px 0}
+.days span{width:22px;text-align:center}.days span:last-child{width:28px}
+.note .tx{font-size:15px}
+.when{font-size:13px;color:var(--mute);flex:none}
+.mail a{color:inherit;text-decoration:none;display:block;flex:1;padding:8px 0}
+.mail a:hover .sj{text-decoration:underline}
+.fr{font-size:13px;color:var(--mute);font-weight:600}
+.sj{display:block;font-weight:600}
+.sn{display:block;font-size:14px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.pill{min-height:40px;border-radius:20px;border:1.5px solid var(--line);background:none;padding:0 14px;font-weight:600;font-size:14px}
+.pill:hover{border-color:var(--mute)}
+.small{font-size:13px;color:var(--mute);margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;font-size:15px;max-width:calc(100% - 32px)}
+#toast[hidden]{display:none}
+#toast button{border:0;background:var(--sun);color:var(--sunink);border-radius:8px;min-height:36px;padding:0 12px;font-weight:700}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .6s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="day">
+    <div><h1 id="wd">Today</h1><div class="date" id="dt"></div></div>
+    <div class="score"><b id="sc">0/0</b>top three done</div>
+  </div>
+  <div class="track" aria-hidden="true"><i id="tr" style="width:0"></i></div>
+  <div class="trackl"><span>6 am</span><span id="left"></span><span>midnight</span></div>
+  <form id="f" autocomplete="off">
+    <input id="cap" aria-label="Capture" placeholder="Add a task…" maxlength="300">
+    <button>Add</button>
+  </form>
+  <p class="hint">Start with ! for your top three · - for a note · + for a habit</p>
+</header>
+<main>
+  <section><h2>Top three <small id="topn"></small></h2><ul id="top"></ul></section>
+  <section><h2>Everything else <small id="restn"></small></h2><ul id="rest"></ul></section>
+  <section><div class="days" id="days"></div><h2>Habits <small>last 7 days</small></h2><ul id="hab"></ul></section>
+  <section class="mail"><h2>Important mail <small id="mailt"></small></h2><ul id="mail"><li class="empty">Loading Gmail…</li></ul></section>
+  <section><h2>Notes</h2><ul id="notes"></ul></section>
+  <div class="bar" id="dbar"></div>
+  <p class="small" id="sync">Saved on this device.</p>
+</main>
+<div id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>key(new Date());
+const back=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const LS='today.items.v1';
+
+let items={};
+try{items=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){items={}}
+let db=null,path=null,tray=null,trayTitle='',lastDel=null,tt=0;
+
+function cache(){try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){}}
+function save(it){
+  items[it.id]=it;cache();render();
+  if(db)db.doc(path+'/'+it.id).set(it).catch(e=>note('Could not save: '+e.message));
+}
+function remove(id){
+  lastDel=items[id];delete items[id];cache();render();
+  if(db)db.doc(path+'/'+id).delete().catch(e=>note('Could not delete: '+e.message));
+  toast('Deleted',true);
+}
+function note(m){$('sync').textContent=m}
+function toast(m,undo){
+  $('tmsg').textContent=m;$('tundo').hidden=!undo;$('toast').hidden=false;
+  clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000);
+}
+$('tundo').onclick=()=>{if(lastDel){save(lastDel);lastDel=null}$('toast').hidden=true};
+
+const list=k=>Object.values(items).filter(i=>i.kind===k).sort((a,b)=>a.created-b.created);
+const visible=t=>!t.done||t.doneOn===today();
+
+function taskRow(t){
+  return `<li data-id="${esc(t.id)}" class="${t.top?'top ':''}${t.done?'done':''}">
+    <button class="ck" data-a="done" aria-pressed="${!!t.done}" aria-label="Done"></button>
+    <span class="tx" contenteditable="plaintext-only" data-a="edit" spellcheck="false">${esc(t.text)}</span>
+    <button class="ic star" data-a="star" aria-pressed="${!!t.top}" aria-label="${t.top?'Remove from top three':'Move to top three'}" title="Top three">★</button>
+    <button class="ic" data-a="del" aria-label="Delete" title="Delete">×</button></li>`;
+}
+
+function render(){
+  const tasks=list('task').filter(visible);
+  const top=tasks.filter(t=>t.top),rest=tasks.filter(t=>!t.top);
+  const slots=Math.max(0,3-top.length);
+  $('top').innerHTML=top.map(taskRow).join('')+Array.from({length:slots},(_,i)=>`<li class="slot"><span class="ck" style="border-style:dashed"></span><span class="tx">${i===0&&!top.length?'Pick what matters most today: start a task with !':'Open slot'}</span></li>`).join('');
+  $('rest').innerHTML=rest.length?rest.map(taskRow).join(''):'<li class="empty">Nothing else. Type in the box above to add a task.</li>';
+  const td=top.filter(t=>t.done).length;
+  $('sc').textContent=td+'/'+top.length;
+  $('topn').textContent=top.length?`${top.length-td} to go`:'';
+  const open=rest.filter(t=>!t.done).length;
+  $('restn').textContent=open?open+' open':'';
+
+  const ds=[6,5,4,3,2,1,0].map(back);
+  $('days').innerHTML=ds.map(d=>`<span>${'SMTWTFS'[d.getDay()]}</span>`).join('');
+  const hs=list('habit');
+  $('hab').innerHTML=hs.length?hs.map(h=>`<li data-id="${esc(h.id)}">
+    <span class="tx" contenteditable="plaintext-only" data-a="edit" spellcheck="false">${esc(h.text)}</span>
+    <span class="dots">${ds.map((d,i)=>{const k=key(d),on=!!(h.days||{})[k];return `<button class="dot${on?' on':''}${i===6?' today':''}" data-a="day" data-k="${k}" aria-pressed="${on}" aria-label="${esc(h.text)} on ${d.toDateString()}"></button>`}).join('')}</span>
+    <button class="ic" data-a="del" aria-label="Delete habit" title="Delete">×</button></li>`).join(''):'<li class="empty">No habits yet. Try “+ read 20 minutes”.</li>';
+
+  const ns=list('note').reverse();
+  $('notes').innerHTML=ns.length?ns.map(n=>`<li class="note" data-id="${esc(n.id)}">
+    <span class="tx" contenteditable="plaintext-only" data-a="edit" spellcheck="false">${esc(n.text)}</span>
+    <span class="when">${esc(new Date(n.created).toLocaleDateString([], {month:'short',day:'numeric'}))}</span>
+    <button class="ic" data-a="del" aria-label="Delete note" title="Delete">×</button></li>`).join(''):'<li class="empty">Notes you jot with - land here.</li>';
+
+  updateTray(top.length-td,open);
+}
+
+function clock(){
+  const n=new Date();
+  $('wd').textContent=n.toLocaleDateString([], {weekday:'long'});
+  $('dt').textContent=n.toLocaleDateString([], {month:'long',day:'numeric',year:'numeric'});
+  const h=n.getHours()+n.getMinutes()/60,p=Math.min(1,Math.max(0,(h-6)/18));
+  $('tr').style.width=(p*100).toFixed(1)+'%';
+  const hl=Math.max(0,24-h);
+  $('left').textContent=h<6?'day starts at 6':`${Math.floor(hl)}h ${pad(Math.round((hl%1)*60)%60)}m left`;
+}
+let lastDay=today();
+setInterval(()=>{clock();if(today()!==lastDay){lastDay=today();render()}},30000);
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  let v=$('cap').value.trim();if(!v)return;
+  let kind='task',top=false;
+  if(v[0]==='!'){top=true;v=v.slice(1).trim()}
+  else if(v[0]==='-'){kind='note';v=v.slice(1).trim()}
+  else if(v[0]==='+'){kind='habit';v=v.slice(1).trim()}
+  if(!v)return;
+  if(top&&list('task').filter(visible).filter(t=>t.top&&!t.done).length>=3){top=false;toast('Top three is full, added to everything else')}
+  save({id:uid(),kind,text:v,top,done:false,doneOn:null,created:Date.now(),days:{}});
+  $('cap').value='';
+});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.dataset.a==='edit')return;
+  const li=b.closest('li[data-id]');if(!li)return;
+  const it={...items[li.dataset.id]};if(!it.id)return;
+  const a=b.dataset.a;
+  if(a==='del')return remove(it.id);
+  if(a==='done'){it.done=!it.done;it.doneOn=it.done?today():null}
+  if(a==='star'){
+    if(!it.top&&list('task').filter(visible).filter(t=>t.top).length>=3)return toast('Top three is full. Finish or unstar one first');
+    it.top=!it.top;
+  }
+  if(a==='day'){it.days={...(it.days||{})};if(it.days[b.dataset.k])delete it.days[b.dataset.k];else it.days[b.dataset.k]=true}
+  save(it);
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.dataset?.a==='edit'&&e.key==='Enter'){e.preventDefault();e.target.blur()}
+});
+document.addEventListener('focusout',e=>{
+  if(e.target.dataset?.a!=='edit')return;
+  const li=e.target.closest('li[data-id]'),it=li&&items[li.dataset.id];if(!it)return;
+  const v=e.target.textContent.trim();
+  if(!v){e.target.textContent=it.text;return}
+  if(v!==it.text)save({...it,text:v});
+});
+
+clock();render();
+
+/* Storage: per-person rows in db, local cache as fallback */
+(async()=>{
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]).catch(()=>[null,null]);
+  if(!d||!u){note('Saved on this device only. Open it signed in to Claude to sync.');return}
+  const id=await u.id().catch(()=>null);if(!id){note('Saved on this device only.');return}
+  db=d;path='data/users/'+id;
+  note('Syncing…');
+  const t=setTimeout(()=>note('Still connecting. Changes are kept on this device meanwhile.'),10000);
+  db.collection(path).onSnapshot(s=>{
+    if(s.metadata?.fromCache&&!s.docs.length)return;
+    clearTimeout(t);
+    const next={};s.docs.forEach(x=>next[x.id]={...x.data(),id:x.id});
+    items=next;cache();
+    if(!document.activeElement?.dataset?.a)render();
+    note('Synced to your Claude account · private to you.');
+  },e=>{clearTimeout(t);note('Sync paused: '+(e?.message||'error')+'. Showing saved copy.')});
+})();
+
+/* Gmail: important unread from the last week */
+(async()=>{
+  const mcp=await claude.use('mcp').catch(()=>null);
+  const box=$('mail');
+  if(!mcp){box.innerHTML='<li class="empty">Connect Gmail in Claude to see important unread mail here.</li>';return}
+  const pick=(o,k)=>o?.[k]??o?.messages?.[0]?.[k];
+  const who=s=>{if(!s)return'';if(typeof s==='object')return s.name||s.displayName||s.email||'';return String(s).replace(/<.*>/,'').replace(/"/g,'').trim()||String(s)};
+  const parse=r=>{
+    let p=r?.payload;
+    if(!p||typeof p!=='object'){try{p=JSON.parse(r?.content?.find(c=>c.type==='text')?.text||'{}')}catch(e){p={}}}
+    return p.threads||[];
+  };
+  mcp.watchTool('Gmail','search_threads',{query:'in:inbox is:unread is:important newer_than:7d',pageSize:6,view:'THREAD_VIEW_SUMMARY'},ev=>{
+    if(ev.type==='error'){box.innerHTML=`<li class="empty">Gmail isn't available right now (${esc(ev.error?.code||ev.error?.message||'error')}).</li>`;return}
+    if(ev.type!=='data')return;
+    const th=parse(ev.result);
+    $('mailt').textContent=th.length?th.length+(th.length>5?'+':'')+' unread':'';
+    if(!th.length){box.innerHTML='<li class="empty">No important unread mail this week.</li>';return}
+    box.innerHTML=th.slice(0,5).map(t=>{
+      const url=t.viewUrl||pick(t,'viewUrl')||'';
+      const safe=/^https:\/\//.test(url)?url:'https://mail.google.com/';
+      return `<li><a href="${esc(safe)}" target="_blank" rel="noopener"><span class="fr">${esc(who(pick(t,'sender')))}</span><span class="sj">${esc(pick(t,'subject')||'(no subject)')}</span><span class="sn">${esc(pick(t,'snippet')||'')}</span></a></li>`;
+    }).join('');
+  },{refetchInterval:300000});
+})();
+
+/* Desktop app: icon, menu bar item, global shortcut */
+function drawIcon(size,template){
+  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),s=size;
+  if(!template){x.fillStyle='#ff6a2b';x.beginPath();x.roundRect(0,0,s,s,s*.22);x.fill();x.fillStyle='#1a1209'}
+  else x.fillStyle='#000';
+  const cx=s/2,cy=s*.66,r=s*(template?.26:.2);
+  x.beginPath();x.arc(cx,cy,r,Math.PI,0);x.fill();
+  x.fillRect(s*(template?.06:.16),cy+s*.04,s*(template?.88:.68),s*(template?.09:.05));
+  x.lineWidth=s*(template?.09:.05);x.lineCap='round';x.strokeStyle=x.fillStyle;
+  for(let i=0;i<5;i++){const a=Math.PI+Math.PI*(i+1)/6,r1=r+s*.08,r2=r+s*(template?.2:.16);
+    x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);x.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);x.stroke()}
+  return c.toDataURL('image/png');
+}
+let desk=null;
+function showApp(){desk?.window.show().then(()=>$('cap').focus()).catch(()=>{})}
+function updateTray(topLeft,open){
+  if(!tray)return;
+  const t=topLeft>0?`${topLeft} left`:'';
+  if(t===trayTitle)return;trayTitle=t;
+  tray.set({icon:drawIcon(36,true),title:t,toolTip:topLeft>0?`${topLeft} of your top three to go`:'Top three done',click:showApp}).catch(()=>{tray=null});
+}
+async function turnOn(ask){
+  let st=await desk.permissions.state();
+  if(ask)st=await desk.permissions.request(['menu-bar','shortcuts']).catch(()=>st);
+  if(st['menu-bar']==='granted'){tray=desk.tray;trayTitle='?';render()}
+  if(st.shortcuts==='granted')desk.globalShortcut.register('Alt+Shift+T',showApp).catch(()=>{});
+  const need=st['menu-bar']!=='granted'||st.shortcuts!=='granted';
+  $('dbar').innerHTML=need?`<button class="pill" id="perm">Turn on menu bar item and ⌥⇧T shortcut</button>`:'<span class="small" style="margin:0">Press ⌥⇧T anywhere to open Today.</span>';
+  if(need)$('perm').onclick=()=>(st['menu-bar']==='denied'||st.shortcuts==='denied'?desk.permissions.manage():turnOn(true)).catch(()=>{});
+}
+(async()=>{
+  desk=await claude.use('desktop').catch(()=>null);
+  if(desk?.window){
+    document.body.classList.add('app');
+    desk.app.dock.setIcon(drawIcon(256,false)).catch(()=>{});
+    desk.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:40,width:440,height:760,minWidth:360,minHeight:480}).catch(()=>{});
+    turnOn(false).catch(()=>{});
+    return;
+  }
+  const st=await desk?.install?.state().catch(()=>null);
+  if(st==='available'||(st==='installed'&&desk.install.open)){
+    const inst=st==='available';
+    $('dbar').innerHTML=`<button class="pill" id="inst">${inst?'Install as Mac app (menu bar + shortcut)':'Open the Today app'}</button>`;
+    $('inst').onclick=()=>desk.install[inst?'request':'open']().catch(()=>{});
+  }
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
